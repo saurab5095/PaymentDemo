@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>slice UI Clone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --magenta: #e000e5;
+      --magenta-dark: #c800cc;
+      --bg-white: #fcfcfc;
+      --card-white: #ffffff;
+      --text-dark: #141414;
+      --text-muted: #757575;
+      --border-soft: #f0f0f0;
+      --green-text: #2e9e5b;
+      --green-bg: #e7f7ed;
+      --blue-pill: #2e84f3;
+      --blue-soft-bg: #edf3ff;
+      --blue-soft-text: #326ad8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: #1a1a1f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background: #fff;
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 20;
+    }
+
+    .status-bar.light {
+      background: var(--magenta);
+      color: #fff;
+    }
+
+    .status-bar.dark {
+      background: #fff;
+      color: #141414;
+    }
+
+    .status-left,
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery-pill {
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .light .battery-pill {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--magenta);
+    }
+
+    .dark .battery-pill {
+      background: #4f4f4f;
+      color: #fff;
+    }
+
+    /* Screens Container */
+    .screen {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+      padding-bottom: 100px;
+      scrollbar-width: none;
+    }
+
+    .screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Shared Avatar */
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c2185b, #7b1fa2);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ================= SCREEN 1: PAY (MAGENTA) ================= */
+    #screen-pay {
+      background: var(--magenta);
+      color: #fff;
+      padding-bottom: 90px;
+    }
+
+    .pay-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px 18px;
+    }
+
+    .check-balance-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .pay-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .circle-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: transparent;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pay-pills {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 4px 16px;
+    }
+
+    .pay-pill {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .amount-display {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 62px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      min-height: 165px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 0 24px 18px;
+    }
+
+    .key-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 24px;
+      font-weight: 500;
+      height: 62px;
+      border-radius: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+
+    .key-btn:active {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .pay-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 0 22px 24px;
+    }
+
+    .pay-action-btn {
+      background: rgba(255, 255, 255, 0.34);
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px;
+      border-radius: 28px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .pay-action-btn:active {
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    /* ================= SHARED WHITE SCREEN HEADER ================= */
+    .white-screen {
+      background: var(--bg-white);
+      color: var(--text-dark);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 22px 16px;
+      background: #fff;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-white);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+      border: 1px solid #f4f4f6;
+    }
+
+    /* ================= SCREEN 2: EXPLORE ================= */
+    .explore-body {
+      padding: 6px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .card-title-lg {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .badge-blue-solid {
+      background: var(--blue-pill);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .recharge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .recharge-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.25;
+    }
+
+    .recharge-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+      background: #fafafa;
+    }
+
+    .explore-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .explore-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mini-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #777;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: #141414;
+    }
+
+    .sparkle-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 22px;
+    }
+
+    .gauge-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .pie-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+
+    /* ================= SCREEN 3: BANKING ================= */
+    .banking-body {
+      padding: 6px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-muted-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #888;
+    }
+
+    .balance-huge {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin: 14px 0 8px;
+    }
+
+    .rate-green {
+      color: var(--green-text);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inner-bill-banner {
+      background: #f5f6f8;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .bill-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #eef4ff;
+      color: #1877f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pill-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-blue-soft {
+      background: var(--blue-soft-bg);
+      color: var(--blue-soft-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .atom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 24px;
+    }
+
+    .btn-magenta {
+      background: var(--magenta);
+      color: #fff;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-soft-gray {
+      background: #eef0f3;
+      color: #141414;
+      border: none;
+      width: 100%;
+      padding: 15px;
+      border-radius: 26px;
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+
+    .monies-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reward-magenta-text {
+      color: var(--magenta);
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* ================= SCREEN 4: ACTIVITY ================= */
+    .activity-search-row {
+      display: flex;
+      gap: 10px;
+      padding: 0 20px 14px;
+      background: #fff;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1.5px solid #ececec;
+      border-radius: 24px;
+      padding: 10px 16px;
+      background: #fff;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      font-size: 14px;
+      width: 100%;
+      color: #141414;
+    }
+
+    .filter-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid #ececec;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .txn-list {
+      padding: 6px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: #fff;
+    }
+
+    .txn-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .txn-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .txn-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .txn-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #141414;
+      margin-bottom: 3px;
+    }
+
+    .txn-date {
+      font-size: 13px;
+      color: #808080;
+    }
+
+    .txn-amount {
+      font-size: 15px;
+      font-weight: 600;
+      color: #141414;
+      white-space: nowrap;
+    }
+
+    .txn-amount.credit {
+      color: #2ecc71;
+    }
+
+    /* ================= SCREEN 5: SPENDS ================= */
+    #screen-spends {
+      background: #fff;
+      color: #141414;
+      padding-bottom: 24px;
+    }
+
+    .spends-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 15;
+    }
+
+    .spends-back-btn {
+      background: none;
+      border: none;
+      color: #141414;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .spends-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .spends-summary {
+      text-align: center;
+      padding: 18px 20px 8px;
+    }
+
+    .accounts-dropdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    .spends-total {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: #141414;
+    }
+
+    .spends-chart-wrap {
+      position: relative;
+      height: 170px;
+      margin: 12px 0 8px;
+      overflow: hidden;
+    }
+
+    .avg-pill {
+      position: absolute;
+      left: 6px;
+      top: 76px;
+      background: #707075;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      letter-spacing: 0.3px;
+      z-index: 3;
+    }
+
+    .dec-bar-highlight {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 10px;
+      bottom: 0;
+      width: 34px;
+      background: #f5f5f9;
+      border-radius: 18px;
+      z-index: 1;
+    }
+
+    .months-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 6px 22px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #888;
+      background: #fff;
+    }
+
+    .month-item {
+      padding: 6px 14px;
+      border-radius: 18px;
+      white-space: nowrap;
+    }
+
+    .month-item.active {
+      background: var(--magenta);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .spends-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 6px 20px 18px;
+    }
+
+    .spends-tab-btn {
+      border: none;
+      background: transparent;
+      color: #777;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .spends-tab-btn.active {
+      background: #f4f4f6;
+      color: #141414;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 0 20px 28px;
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid #f2f2f4;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cat-mid {
+      flex: 1;
+    }
+
+    .cat-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #141414;
+      margin-bottom: 8px;
+    }
+
+    .cat-bar-track {
+      width: 100%;
+      height: 7px;
+      background: transparent;
+      border-radius: 6px;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      min-width: 7px;
+    }
+
+    .cat-right {
+      text-align: right;
+      min-width: 68px;
+    }
+
+    .cat-amount {
+      font-size: 15px;
+      font-weight: 500;
+      color: #141414;
+      margin-bottom: 4px;
+    }
+
+    .cat-pct {
+      font-size: 12px;
+      color: #666;
+    }
+
+    /* ================= BOTTOM NAVIGATION ================= */
+    .bottom-nav {
+      position: absolute;
+      bottom: 40px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 18px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .bottom-nav.theme-magenta .nav-btn {
+      background: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .bottom-nav.theme-magenta .nav-btn.active {
+      width: 62px;
+      height: 62px;
+      background: #fff;
+      color: var(--magenta);
+      box-shadow: 0 0 0 4px var(--magenta), 0 0 0 7px #fff;
+    }
+
+    .bottom-nav.theme-white {
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.98) 60%, rgba(255, 255, 255, 0));
+    }
+
+    .bottom-nav.theme-white .nav-btn {
+      background: #f0f0f0;
+      color: #c2c2c2;
+    }
+
+    .bottom-nav.theme-white .nav-btn.active {
+      width: 62px;
+      height: 62px;
+      background: #fff;
+      color: #333;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      background: #3be36d;
+      border-radius: 50%;
+      display: none;
+    }
+
+    .theme-magenta .nav-dot {
+      display: block;
+    }
+
+    /* Android Gesture Bar */
+    .android-nav {
+      height: 40px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 38px;
+      z-index: 30;
+    }
+
+    .android-nav.light {
+      background: var(--magenta);
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .android-nav.dark {
+      background: #fff;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div id="statusBar" class="status-bar light">
+      <div class="status-left">
+        <span id="statusTime">12:40</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2v-4h2v4zm4 0h-2v-2h2v2z"/></svg>
+      </div>
+      <div class="status-right">
+        <span style="font-size:10px;font-weight:700;">5G</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2z"/></svg>
+        <span class="battery-pill" id="batteryLevel">75</span>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: PAY -->
+    <section id="screen-pay" class="screen active">
+      <div class="pay-header">
+        <button class="check-balance-btn" onclick="switchTab('banking')">
+          Check balance
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="pay-header-right">
+          <button class="circle-icon-btn" aria-label="Chat">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <div class="avatar"><img src="profile.jpg" alt="Profile" /></div>
+        </div>
+      </div>
+
+      <div class="pay-pills">
+        <div class="pay-pill">
+          <strong>₹</strong> 58 monies
+        </div>
+        <div class="pay-pill">
+          <span style="font-weight:800;font-style:italic;letter-spacing:-0.5px;">UPI▸</span> 9954447310@slc
+        </div>
+      </div>
+
+      <div class="amount-display" id="amountDisplay">₹0</div>
+
+      <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn" onclick="pressKey('.')">+/.</button>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn" onclick="pressBackspace()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="pay-actions">
+        <button class="pay-action-btn">Save</button>
+        <button class="pay-action-btn">Transfer</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: EXPLORE -->
+    <section id="screen-explore" class="screen white-screen">
+      <div class="page-header">
+        <div class="page-title">Explore</div>
+        <div class="avatar"><img src="profile.jpg" alt="Profile" /></div>
+      </div>
+
+      <div class="explore-body">
+        <div class="card">
+          <div class="card-header-row">
+            <div class="card-title-lg">Recharge & bills</div>
+            <span class="badge-blue-solid">₹0 FEE</span>
+          </div>
+          <div class="recharge-grid">
+            <div class="recharge-item">
+              <div class="recharge-icon-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 10l-2 4h4l-2 4"/></svg>
+              </div>
+              Mobile<br>recharge
+            </div>
+            <div class="recharge-item">
+              <div class="recharge-icon-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+              </div>
+              Electricity<br>bill
+            </div>
+            <div class="recharge-item">
+              <div class="recharge-icon-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </div>
+              Credit<br>card
+            </div>
+            <div class="recharge-item">
+              <div class="recharge-icon-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M12 5l2.5 5h-5L12 5z"/></svg>
+              </div>
+              View<br>more
+            </div>
+          </div>
+        </div>
+
+        <div class="explore-grid">
+          <div class="explore-col">
+            <div class="card">
+              <div class="mini-label">Play & Win</div>
+              <div class="metric-val">Rewards</div>
+              <div class="sparkle-wrap">
+                <svg width="64" height="64" viewBox="0 0 64 64">
+                  <defs>
+                    <linearGradient id="sparkleGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ff2cdf"/>
+                      <stop offset="100%" stop-color="#ff9966"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M32 4 Q34 28 58 32 Q34 36 32 60 Q30 36 6 32 Q30 28 32 4Z" fill="url(#sparkleGrad)"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="mini-label">Autopay</div>
+              <div class="metric-val">0 Active</div>
+            </div>
+
+            <div class="card">
+              <div class="mini-label">Invite & Earn</div>
+              <div class="metric-val">₹500</div>
+            </div>
+          </div>
+
+          <div class="explore-col">
+            <div class="card">
+              <div class="mini-label">CIBIL Score</div>
+              <div class="metric-val" style="display:flex;align-items:center;gap:6px;">
+                625
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2.2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </div>
+              <div class="gauge-wrap">
+                <svg width="86" height="50" viewBox="0 0 100 56">
+                  <path d="M10 50 A40 40 0 0 1 50 10" fill="none" stroke="#22c55e" stroke-width="14"/>
+                  <path d="M50 10 A40 40 0 0 1 78 22" fill="none" stroke="#84cc16" stroke-width="14"/>
+                  <path d="M78 22 A40 40 0 0 1 90 50" fill="none" stroke="#facc15" stroke-width="14"/>
+                  <line x1="48" y1="2" x2="48" y2="20" stroke="#fff" stroke-width="3"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card" onclick="switchTab('spends')" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
+              <div>
+                <div class="mini-label">December Spends</div>
+                <div class="metric-val">₹11,543</div>
+              </div>
+              <div class="pie-wrap">
+                <svg width="64" height="64" viewBox="0 0 64 64">
+                  <defs>
+                    <linearGradient id="pieGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ff2cdf"/>
+                      <stop offset="100%" stop-color="#8b5cf6"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M32 32 L32 6 A26 26 0 1 0 58 32 Z" fill="url(#pieGrad)"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: BANKING -->
+    <section id="screen-banking" class="screen white-screen">
+      <div class="page-header">
+        <div class="page-title">Banking</div>
+        <div class="header-actions">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <div class="avatar"><img src="profile.jpg" alt="Profile" /></div>
+        </div>
+      </div>
+
+      <div class="banking-body">
+        <!-- Savings Card -->
+        <div class="card">
+          <div class="card-muted-label">Savings ••••3997</div>
+          <div class="balance-huge">₹600</div>
+          <div class="rate-green">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            Earning interest at 100% RBI repo rate
+          </div>
+          <div class="inner-bill-banner">
+            <div class="bill-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 2h16v20l-4-2-4 2-4-2-4 2V2zm8 5l-3 5h3v5l3-5h-3V7z"/></svg>
+            </div>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:#222;">Pay bills at ₹0 fee</div>
+              <div style="font-size:13px;color:#777;margin-top:2px;">Get rewards on all payments</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- slice atom Card -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="card-title-lg" style="font-size:21px;">slice atom</div>
+            <span class="pill-green">☂ Emergency fund</span>
+          </div>
+          <div style="font-size:15px;color:#555;margin-top:6px;">Set money aside, watch it grow</div>
+          <div class="atom-row">
+            <button class="btn-magenta">Let's go</button>
+            <svg width="62" height="52" viewBox="0 0 64 56">
+              <defs>
+                <linearGradient id="blobGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1d4ed8"/>
+                  <stop offset="100%" stop-color="#22c55e"/>
+                </linearGradient>
+              </defs>
+              <circle cx="30" cy="30" r="22" fill="url(#blobGrad)"/>
+              <line x1="30" y1="30" x2="54" y2="8" stroke="#ec4899" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Fixed deposits Card -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="card-muted-label">Fixed deposits</div>
+            <span class="pill-blue-soft">⚡ Instant withdrawal</span>
+          </div>
+          <div class="balance-huge">₹50,000</div>
+          <div class="rate-green">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 6l-9.5 9.5-5-5L1 18"/></svg>
+            Earn interest up to 16% p.a.
+          </div>
+          <button class="btn-soft-gray">Invested</button>
+        </div>
+
+        <!-- monies Card -->
+        <div class="card">
+          <div class="monies-row">
+            <div>
+              <div class="card-muted-label">monies</div>
+              <div class="balance-huge" style="margin:10px 0 4px;">₹58</div>
+              <div class="reward-magenta-text">Reward rate at 1%</div>
+            </div>
+            <svg width="60" height="60" viewBox="0 0 64 64">
+              <defs>
+                <linearGradient id="pillGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0ea5e9"/>
+                  <stop offset="100%" stop-color="#a855f7"/>
+                </linearGradient>
+              </defs>
+              <rect x="24" y="6" width="32" height="46" rx="16" fill="url(#pillGrad)"/>
+              <circle cx="22" cy="40" r="11" fill="#fb923c"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ACTIVITY -->
+    <section id="screen-activity" class="screen white-screen">
+      <div class="page-header">
+        <div class="page-title">Activity</div>
+        <div class="header-actions">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+          <div class="avatar"><img src="profile.jpg" alt="Profile" /></div>
+        </div>
+      </div>
+
+      <div class="activity-search-row">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="txnSearch" placeholder="Search transactions" oninput="filterTxns()" />
+        </div>
+        <button class="filter-btn" aria-label="Filter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="9" cy="8" r="2" fill="#fff"/><circle cx="15" cy="16" r="2" fill="#fff"/></svg>
+        </button>
+      </div>
+
+      <div class="txn-list" id="txnList"></div>
+    </section>
+
+    <!-- SCREEN 5: SPENDS -->
+    <section id="screen-spends" class="screen">
+      <div class="spends-header">
+        <button class="spends-back-btn" onclick="switchTab('explore')" aria-label="Back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="spends-title">Spends</div>
+      </div>
+
+      <div class="spends-summary">
+        <div class="accounts-dropdown">
+          All accounts
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="spends-total">₹11,543</div>
+      </div>
+
+      <div class="spends-chart-wrap">
+        <div class="dec-bar-highlight"></div>
+        <div class="avg-pill">AVG ₹20.31K</div>
+        <svg width="100%" height="170" viewBox="0 0 390 170" style="position:relative;z-index:2;">
+          <path d="M -5 70 Q 95 100 185 112" fill="none" stroke="#e000e5" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="195" cy="113" r="6" fill="#e000e5" stroke="#fff" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <div class="months-row">
+        <span class="month-item" style="margin-left:-10px;">ep</span>
+        <span class="month-item">Oct</span>
+        <span class="month-item">Nov</span>
+        <span class="month-item active">Dec</span>
+        <span class="month-item">Jan</span>
+        <span class="month-item">Feb</span>
+        <span class="month-item" style="margin-right:-10px;">M</span>
+      </div>
+
+      <div class="spends-tabs">
+        <button class="spends-tab-btn active" onclick="setSpendsTab(this, 'categories')">Categories</button>
+        <button class="spends-tab-btn" onclick="setSpendsTab(this, 'top')">Top spends</button>
+      </div>
+
+      <div class="cat-list" id="spendsList"></div>
+    </section>
+
+    <!-- BOTTOM NAV -->
+    <nav id="bottomNav" class="bottom-nav theme-magenta">
+      <button class="nav-btn" data-tab="banking" onclick="switchTab('banking')" aria-label="Banking">
+        <span class="nav-dot"></span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10l9-7 9 7M5 10v9M9 10v9M15 10v9M19 10v9M3 19h18"/></svg>
+      </button>
+      <button class="nav-btn" data-tab="explore" onclick="switchTab('explore')" aria-label="Explore">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="10" height="10" rx="2"/><rect x="10" y="10" width="10" height="10" rx="2"/></svg>
+      </button>
+      <button class="nav-btn active" data-tab="pay" onclick="switchTab('pay')" aria-label="Pay">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </button>
+      <button class="nav-btn" data-tab="monies" onclick="switchTab('banking')" aria-label="Monies">
+        <span style="font-weight:800;font-size:19px;">₹</span>
+      </button>
+      <button class="nav-btn" data-tab="activity" onclick="switchTab('activity')" aria-label="Activity">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="4" y1="7" x2="18" y2="7"/><line x1="4" y1="12" x2="12" y2="12"/><line x1="4" y1="17" x2="15" y2="17"/></svg>
+      </button>
+    </nav>
+
+    <!-- ANDROID NAVIGATION BAR -->
+    <div id="androidNav" class="android-nav light">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 4v16M12 4v16M18 4v16"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="5"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 4l-8 8 8 8"/></svg>
+    </div>
+  </div>
+
+  <script>
+    // Numeric keypad logic
+    let currentAmount = "0";
+
+    function updateAmount() {
+      const display = document.getElementById("amountDisplay");
+      if (currentAmount === "0" || currentAmount === "") {
+        display.textContent = "₹0";
+      } else {
+        const parts = currentAmount.split(".");
+        const intFormatted = Number(parts[0]).toLocaleString("en-IN");
+        display.textContent = "₹" + (parts.length > 1 ? intFormatted + "." + parts[1] : intFormatted);
+      }
+    }
+
+    function pressKey(val) {
+      if (val === "." && currentAmount.includes(".")) return;
+      if (currentAmount.length >= 9) return;
+      if (currentAmount === "0" && val !== ".") {
+        currentAmount = val;
+      } else {
+        currentAmount += val;
+      }
+      updateAmount();
+    }
+
+    function pressBackspace() {
+      if (currentAmount.length <= 1) {
+        currentAmount = "0";
+      } else {
+        currentAmount = currentAmount.slice(0, -1);
+      }
+      updateAmount();
+    }
+
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen-" + tab).classList.add("active");
+
+      const statusBar = document.getElementById("statusBar");
+      const bottomNav = document.getElementById("bottomNav");
+      const androidNav = document.getElementById("androidNav");
+      const statusTime = document.getElementById("statusTime");
+      const batteryLevel = document.getElementById("batteryLevel");
+
+      if (tab === "pay") {
+        statusBar.className = "status-bar light";
+        bottomNav.className = "bottom-nav theme-magenta";
+        androidNav.className = "android-nav light";
+        statusTime.textContent = "12:40";
+        batteryLevel.textContent = "75";
+        bottomNav.style.display = "flex";
+      } else if (tab === "spends") {
+        statusBar.className = "status-bar dark";
+        androidNav.className = "android-nav dark";
+        statusTime.textContent = "2:04";
+        batteryLevel.textContent = "52";
+        bottomNav.style.display = "none";
+      } else {
+        statusBar.className = "status-bar dark";
+        bottomNav.className = "bottom-nav theme-white";
+        androidNav.className = "android-nav dark";
+        statusTime.textContent = "12:41";
+        batteryLevel.textContent = "75";
+        bottomNav.style.display = "flex";
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+    }
+
+    // Transactions data
+    const transactions = [
+      { title: "Dec savings interest", date: "20 Dec '26", amount: "₹22.20", credit: true, type: "interest" },
+      { title: "Dec savings interest", date: "19 Dec '26", amount: "₹22.20", credit: true, type: "interest" },
+      { title: "Biswajit Chakraborty", date: "18 Dec '26", amount: "₹30", credit: true, letter: "B", bg: "#f1f9db", color: "#5cb85c" },
+      { title: "Nagouri Tea Point", date: "18 Dec '26", amount: "₹515.03", credit: false, letter: "N", bg: "#fbe4f7", color: "#e040b0" },
+      { title: "Saurab Das", date: "17 Dec '26", amount: "₹10,540", credit: true, letter: "S", bg: "#ffefdb", color: "#f59e0b" },
+      { title: "monies redeemed", date: "16 Dec '26", amount: "₹3.29", credit: true, letter: "₹", bg: "#e000e5", color: "#fff" },
+      { title: "Balu Ram Bhil", date: "16 Dec '26", amount: "₹1,030.79", credit: false, letter: "B", bg: "#e2ecff", color: "#2b6cb0" }
+    ];
+
+    function renderTxns(list) {
+      const container = document.getElementById("txnList");
+      container.innerHTML = list.map(t => {
+        const iconHtml = t.type === "interest"
+          ? `<div class="txn-avatar" style="background:#4ade5e;color:#fff;">
+               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M4 16l6-6 4 4 6-6"/></svg>
+             </div>`
+          : `<div class="txn-avatar" style="background:${t.bg};color:${t.color};">${t.letter}</div>`;
+
+        return `
+          <div class="txn-item">
+            <div class="txn-left">
+              ${iconHtml}
+              <div>
+                <div class="txn-title">${t.title}</div>
+                <div class="txn-date">${t.date}</div>
+              </div>
+            </div>
+            <div class="txn-amount ${t.credit ? 'credit' : ''}">${t.amount}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function filterTxns() {
+      const q = document.getElementById("txnSearch").value.toLowerCase();
+      renderTxns(transactions.filter(t => t.title.toLowerCase().includes(q)));
+    }
+
+    // Spends categories data
+    const spendCategories = [
+      { name: "Transfers", amount: "₹6,278", pct: 54, barColor: "#86d921", iconColor: "#86d921", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>` },
+      { name: "Groceries", amount: "₹2,080", pct: 18, barColor: "#22a745", iconColor: "#22a745", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 6c2.5-3 6-1 6 4 0 5-3 9-6 9s-6-4-6-9c0-5 3.5-7 6-4z"/><path d="M12 6c0-2 1-3 3-4"/></svg>` },
+      { name: "Food & dining", amount: "₹1,566", pct: 14, barColor: "#ff9500", iconColor: "#ff9500", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3L3 20h18L12 3z"/><circle cx="12" cy="14" r="1.5" fill="currentColor"/></svg>` },
+      { name: "Shopping", amount: "₹1,121", pct: 10, barColor: "#e64962", iconColor: "#e64962", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>` },
+      { name: "Bills & recharges", amount: "₹349", pct: 3, barColor: "#8b6ce8", iconColor: "#4a42e8", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>` },
+      { name: "Subscription", amount: "₹149", pct: 1, barColor: "#ef5362", iconColor: "#ef5362", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10,9 15,12 10,15" fill="currentColor"/></svg>` },
+      { name: "Medical", amount: "₹1", pct: 1, barColor: "#2eb872", iconColor: "#2eb872", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="3" width="12" height="18" rx="6" transform="rotate(45 12 12)"/><line x1="8" y1="8" x2="16" y2="16"/></svg>` }
+    ];
+
+    function renderSpends() {
+      document.getElementById("spendsList").innerHTML = spendCategories.map(c => `
+        <div class="cat-item">
+          <div class="cat-icon" style="color:${c.iconColor};">${c.icon}</div>
+          <div class="cat-mid">
+            <div class="cat-name">${c.name}</div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${c.pct}%;background:${c.barColor};"></div>
+            </div>
+          </div>
+          <div class="cat-right">
+            <div class="cat-amount">${c.amount}</div>
+            <div class="cat-pct">${c.pct}%</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function setSpendsTab(btn, type) {
+      document.querySelectorAll(".spends-tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSpends();
+    }
+
+    renderTxns(transactions);
+    renderSpends();
+  </script>
+</body>
+</html>
